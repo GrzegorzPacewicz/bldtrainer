@@ -1,14 +1,17 @@
-const CACHE_NAME = 'bldtrainer-v28';
+const CACHE_NAME = 'bldtrainer-v29';
 const ASSETS = [
     '/',
     '/index.html',
-    '/css/style.css?v=32',
-    '/js/db.js?v=24',
+    '/css/style.css?v=33',
+    '/js/db.js?v=25',
     '/js/game.js?v=23',
     '/js/speech.js?v=1',
     '/js/import.js?v=24',
     '/js/stats.js?v=25',
-    '/js/app.js?v=30',
+    '/js/lib/min2phase.js?v=1',
+    '/js/bld-scrambler.js?v=1',
+    '/js/app.js?v=31',
+    '/js/bld-scrambler-ui.js?v=1',
     '/manifest.json'
 ];
 

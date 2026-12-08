@@ -1,5 +1,5 @@
 const DB_NAME = 'bldtrainer';
-const DB_VERSION = 2;
+const DB_VERSION = 3;
 
 let db = null;
 
@@ -25,6 +25,16 @@ async function initDB() {
 
             if (!database.objectStoreNames.contains('memo')) {
                 database.createObjectStore('memo', { keyPath: 'key' });
+            }
+
+            // Scrambler: ułożenia i sesje
+            if (!database.objectStoreNames.contains('scrSolves')) {
+                const s = database.createObjectStore('scrSolves', { keyPath: 'id', autoIncrement: true });
+                s.createIndex('variant', 'variant', { unique: false });
+            }
+            if (!database.objectStoreNames.contains('scrSessions')) {
+                const s = database.createObjectStore('scrSessions', { keyPath: 'id', autoIncrement: true });
+                s.createIndex('variant', 'variant', { unique: false });
             }
         };
     });
@@ -275,6 +285,71 @@ async function setMemo(key, word) {
             else memoMap.delete(key);
             resolve();
         };
+        tx.onerror = () => reject(tx.error);
+    });
+}
+
+
+// ---------- Scrambler: ułożenia {id, variant, time, scramble, date, sessionId, pair} i sesje {id, variant, name, created, lastUsed, auto} ----------
+function scrReq(request) {
+    return new Promise((resolve, reject) => {
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error);
+    });
+}
+
+function addScrSolve(solve) {
+    return scrReq(db.transaction('scrSolves', 'readwrite').objectStore('scrSolves').add(solve));
+}
+
+async function getScrSolves(variant) {
+    const list = await scrReq(db.transaction('scrSolves', 'readonly').objectStore('scrSolves').index('variant').getAll(variant));
+    return list.sort((a, b) => a.date - b.date);
+}
+
+function deleteScrSolve(id) {
+    return scrReq(db.transaction('scrSolves', 'readwrite').objectStore('scrSolves').delete(id));
+}
+
+async function getScrSessions(variant) {
+    const list = await scrReq(db.transaction('scrSessions', 'readonly').objectStore('scrSessions').index('variant').getAll(variant));
+    return list.sort((a, b) => a.created - b.created);
+}
+
+function getScrSession(id) {
+    return scrReq(db.transaction('scrSessions', 'readonly').objectStore('scrSessions').get(id));
+}
+
+function addScrSession(session) {
+    return scrReq(db.transaction('scrSessions', 'readwrite').objectStore('scrSessions').add(session));
+}
+
+function putScrSession(session) {
+    return scrReq(db.transaction('scrSessions', 'readwrite').objectStore('scrSessions').put(session));
+}
+
+function deleteScrSessionWithSolves(sessionId, solveIds) {
+    return new Promise((resolve, reject) => {
+        const tx = db.transaction(['scrSessions', 'scrSolves'], 'readwrite');
+        tx.objectStore('scrSessions').delete(sessionId);
+        solveIds.forEach(id => tx.objectStore('scrSolves').delete(id));
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+    });
+}
+
+function mergeScrSessions(targetId, name, otherIds, solves) {
+    return new Promise((resolve, reject) => {
+        const tx = db.transaction(['scrSessions', 'scrSolves'], 'readwrite');
+        const sessions = tx.objectStore('scrSessions');
+        const req = sessions.get(targetId);
+        req.onsuccess = () => {
+            sessions.put({ ...req.result, name, auto: false });
+            otherIds.forEach(id => sessions.delete(id));
+        };
+        const store = tx.objectStore('scrSolves');
+        solves.filter(s => otherIds.includes(s.sessionId)).forEach(s => store.put({ ...s, sessionId: targetId }));
+        tx.oncomplete = () => resolve();
         tx.onerror = () => reject(tx.error);
     });
 }

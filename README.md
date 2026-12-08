@@ -347,6 +347,9 @@ GitHub Pages + Cloudflare subdomain
 
 ## Changelog
 
+### v2.18 (2026-12-08)
+- Scrambler: pełne scramble 3BLD z zadaną pierwszą parą memo (rogi z UFR, krawędzie z UF) — pary z wybranego podzbioru (kolejność losowana) albo wybrana litera na pierwszym/drugim/dowolnym miejscu; warianty tylko rogi / tylko krawędzie / pełne; timer przytrzymaj-i-puść, inspekcja, sesje (nowa codziennie, ręczne, scalanie), tabela czasów; zakładka Scrambler w statystykach. Solver: min2phase.js (cs0x7f, MIT)
+
 ### v2.17 (2026-10-23)
 
 - Każda kategoria pokazuje liczbę przypadków na przycisku (np. „Rzadkie · 12") — widać gdzie jest robota jeszcze przed kliknięciem

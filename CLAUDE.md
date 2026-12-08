@@ -17,6 +17,9 @@ PWA do treningu algorytmów blindcubing (3BLD).
 - `js/import.js` — import Excel/TXT
 - `js/stats.js` — statystyki + eksport Excel
 - `js/app.js` — główna logika UI + pauza + obsługa historii (Android back)
+- `js/lib/min2phase.js` — solver (cs0x7f, MIT)
+- `js/bld-scrambler.js` — losowy stan + śledzenie pierwszej pary memo (rogi UFR / krawędzie UF), odrzucanie losowań aż para się zgadza; scramble = odwrotność rozwiązania min2phase. Nazwy naklejek jak w imporcie (`canonical`)
+- `js/bld-scrambler-ui.js` — ekran Scramblera (moduł `BldScr`): wejście z ekranu podzbioru (`open`), tryby: pary z wyboru (AB/BA losowo) / litera na pozycji; warianty `only`/`full`; timer przytrzymaj-i-puść; sesje; IndexedDB `scrSolves`, `scrSessions` (DB v3)
 - `sw.js` — Service Worker
 - `manifest.json` — PWA manifest
 
@@ -41,6 +44,10 @@ PWA do treningu algorytmów blindcubing (3BLD).
   - tempo (`speed`): Szybkie / Średnie / Wolne — wymaga ao5/ao12, względem tempa bufora (80% / 120%)
   - stan (`states`, może być kilka): Nowe, Rzadkie (brak ao12 lub >14 dni od ostatniego wykonania — pole `lastTrainedAt`, ustawiane w `appendResult`), Niestabilne, Regres (>20%), Trudne (ręczne)
 - Custom: wybór po target1/target2, opcjonalnie z inwersją
+
+## Scrambler
+- Trzymanie: żółty U, niebieski F; litery z importu (lp → naklejki)
+- Sesje per wariant: `corners`, `edges`, `full`; nowa automatycznie każdego dnia
 
 ## Uruchomienie lokalne
 ```bash

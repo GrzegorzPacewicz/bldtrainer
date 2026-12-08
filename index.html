@@ -16,7 +16,7 @@
     <link rel="icon" type="image/svg+xml" href="icons/icon.svg" />
     <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
     <title>BLD AlgDriller</title>
-    <link rel="stylesheet" href="css/style.css?v=32" />
+    <link rel="stylesheet" href="css/style.css?v=33" />
   </head>
   <body>
     <div id="app">
@@ -62,7 +62,7 @@
         </div>
         <button id="btn-help" class="btn btn-help">?</button>
         <div class="version">
-          <div>v2.17 | 2026-10-23</div>
+          <div>v2.18 | 2026-12-08</div>
           <div class="copyright">
             © 2026
             <a href="https://grzegorzpacewicz.pl" target="_blank" rel="noopener"
@@ -195,6 +195,7 @@
             Nauka
           </button>
         </div>
+        <button id="btn-start-scrambler" class="btn btn-secondary btn-scrambler hidden">Scrambler — pierwsza para z wyboru</button>
         <button class="btn btn-secondary btn-back">← Wstecz</button>
       </div>
 
@@ -326,9 +327,61 @@
             <button class="stats-tab" data-tab="edges">Krawędzie</button>
             <button class="stats-tab" data-tab="corners">Rogi</button>
             <button class="stats-tab" data-tab="parity">Parity</button>
+            <button class="stats-tab" data-tab="scrambler">Scrambler</button>
           </div>
           <div id="stats-panel" class="stats-panel"></div>
           <button class="btn btn-secondary btn-back">← Wstecz</button>
+        </div>
+      </div>
+
+      <!-- Scrambler BLD -->
+      <div id="bld-scrambler-screen" class="screen">
+        <div class="scr-top">
+          <button id="btn-bscr-back" class="btn btn-small btn-secondary">← Wróć</button>
+          <div class="segmented scr-variant" id="bscr-variant"></div>
+        </div>
+        <div class="scr-body">
+          <div class="scr-exercise-row">
+            <span id="bscr-exercise" class="scr-exercise"></span>
+            <button id="btn-bscr-exercise" class="scr-link">zmień</button>
+          </div>
+          <div class="scr-nav">
+            <button id="btn-bscr-prev" class="scr-link">← Poprzedni</button>
+            <button id="btn-bscr-next" class="scr-link">Następny →</button>
+          </div>
+          <div id="bscr-scramble" class="scr-scramble"></div>
+          <div class="scr-sub">
+            <span class="scr-hint">Żółty na górze, niebieski z przodu</span>
+            <button id="bscr-inspection" class="scr-link"></button>
+          </div>
+        </div>
+        <div id="bscr-tap" class="scr-tap">
+          <div id="bscr-timer" class="scr-timer">0.00</div>
+          <div id="bscr-delta" class="scr-delta"></div>
+          <div id="bscr-pair" class="scr-pair"></div>
+          <div id="bscr-aos" class="scr-aos"></div>
+        </div>
+        <div class="scr-bottom">
+          <table id="bscr-stats" class="scr-stats"></table>
+          <div class="scr-list">
+            <div class="scr-session-row">
+              <select id="bscr-session" class="scr-session" aria-label="Sesja"></select>
+              <button id="btn-bscr-session" class="scr-link" aria-label="Opcje sesji">⋯</button>
+              <div id="bscr-session-menu" class="scr-session-menu hidden">
+                <button data-action="new">Nowa sesja</button>
+                <button data-action="rename">Zmień nazwę</button>
+                <button data-action="merge">Scal sesje…</button>
+                <button data-action="remove" class="danger">Usuń sesję</button>
+              </div>
+            </div>
+            <div id="bscr-summary" class="scr-summary"></div>
+            <div class="scr-list-scroll">
+              <table class="scr-times">
+                <thead><tr><th>#</th><th>czas</th><th>ao5</th><th>ao12</th></tr></thead>
+                <tbody id="bscr-times"></tbody>
+              </table>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -500,6 +553,17 @@ Z  Azor     Bzik     Czapla</pre
               <li>Po odliczaniu dotknij ekran gdy wykonasz algorytm</li>
               <li>Po sesji zapisz lub odrzuć wyniki</li>
             </ol>
+          </section>
+
+          <section>
+            <h4>Scrambler</h4>
+            <p>Na ekranie wyboru podzbioru (rogi z buforem UFR, krawędzie z buforem UF) przycisk <strong>Scrambler</strong> generuje pełne scramble 3BLD, w których <strong>pierwsza para memo</strong> rogów lub krawędzi jest ćwiczona:</p>
+            <ul>
+              <li><strong>Pary z wyboru</strong> — pary z zaznaczonego podzbioru, kolejność (AB / BA) losowana przy każdym scramblu</li>
+              <li><strong>Litera</strong> — wybrana litera (lub kilka) na pierwszym, drugim albo dowolnym miejscu pierwszej pary</li>
+            </ul>
+            <p>Warianty: <strong>tylko rogi / tylko krawędzie</strong> (drugi typ ułożony) albo <strong>pełne</strong>. Trzymanie: żółty na górze, niebieski z przodu.</p>
+            <p>Timer: przytrzymaj (czas zielony) i puść — start; dotknięcie — stop. Po zatrzymaniu widać, jaka była pierwsza para. Sesje (nowa codziennie, ręczne, scalanie) i tabela czasów jak w csTimerze; podsumowanie w Statystykach, zakładka Scrambler.</p>
           </section>
 
           <section>
@@ -708,6 +772,46 @@ Z  Azor     Bzik     Czapla</pre
     </div>
 
     <!-- Edit Algorithm Modal -->
+    <!-- Scrambler: ćwiczenie -->
+    <div id="bscr-ex-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="bscr-ex-title">
+      <div class="modal-content">
+        <h3 id="bscr-ex-title">Co ćwiczysz</h3>
+        <div class="segmented" id="bscr-ex-mode">
+          <button type="button" data-mode="pair">Pary z wyboru</button>
+          <button type="button" data-mode="letter">Litera</button>
+        </div>
+        <p id="bscr-ex-pairs-info" class="scr-ex-info"></p>
+        <div id="bscr-ex-letter-box">
+          <div class="field-label">Pozycja w pierwszej parze</div>
+          <div class="segmented" id="bscr-ex-pos">
+            <button type="button" data-pos="1">Pierwsza</button>
+            <button type="button" data-pos="2">Druga</button>
+            <button type="button" data-pos="0">Dowolna</button>
+          </div>
+          <div class="field-label">Litery (jedna lub kilka)</div>
+          <div id="bscr-ex-letters" class="group-chips"></div>
+        </div>
+        <div class="modal-actions">
+          <button id="bscr-ex-ok" class="btn btn-primary">Gotowe</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Scrambler: scalanie sesji -->
+    <div id="bscr-merge-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="bscr-merge-title">
+      <div class="modal-content">
+        <h3 id="bscr-merge-title">Scal sesje</h3>
+        <div id="bscr-merge-list" class="merge-list"></div>
+        <label class="field-label" for="bscr-merge-name">Nazwa scalonej sesji</label>
+        <input type="text" id="bscr-merge-name" class="merge-name" placeholder="np. Tydzień 1" autocomplete="off" />
+        <div id="bscr-merge-warning" class="edit-warning hidden"></div>
+        <div class="modal-actions">
+          <button id="bscr-merge-ok" class="btn btn-primary">Scal</button>
+          <button id="bscr-merge-cancel" class="btn btn-secondary">Anuluj</button>
+        </div>
+      </div>
+    </div>
+
     <div id="edit-modal" class="modal">
       <div class="modal-content">
         <h3 id="edit-modal-title">Edytuj algorytm</h3>
@@ -741,12 +845,15 @@ Z  Azor     Bzik     Czapla</pre
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
-    <script src="js/db.js?v=24"></script>
+    <script src="js/db.js?v=25"></script>
     <script src="js/game.js?v=23"></script>
     <script src="js/speech.js?v=1"></script>
     <script src="js/import.js?v=24"></script>
     <script src="js/stats.js?v=25"></script>
-    <script src="js/app.js?v=30"></script>
+    <script src="js/lib/min2phase.js?v=1"></script>
+    <script src="js/bld-scrambler.js?v=1"></script>
+    <script src="js/app.js?v=31"></script>
+    <script src="js/bld-scrambler-ui.js?v=1"></script>
     <script>
       if ("serviceWorker" in navigator) {
         navigator.serviceWorker.register("/sw.js", { updateViaCache: "none" });

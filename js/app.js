@@ -25,7 +25,16 @@ document.addEventListener('DOMContentLoaded', async () => {
     initSpeechSetting();
     initCollapsible('game-more', 'gameMoreOpen');
     initCollapsible('game-settings', 'gameSettingsOpen');
+    BldScr.init();
+    document.getElementById('btn-start-scrambler').addEventListener('click', startScrambler);
 });
+
+// Scrambler: pełne scramble z pierwszą parą z bieżącego wyboru
+async function startScrambler() {
+    const algs = await getAlgorithmsByPieceAndBuffer(currentPieceType, currentBuffer);
+    const selected = algs.filter(a => selectedCases.has(a.id));
+    BldScr.open(currentPieceType, currentBuffer, selected, algs);
+}
 
 // Zwijana sekcja na ekranie wyboru gry (Więcej / Ustawienia) — zapamiętuje stan
 function initCollapsible(id, storageKey) {
@@ -226,6 +235,12 @@ function initHistoryNavigation() {
             return;
         }
 
+        if (document.getElementById('bld-scrambler-screen').classList.contains('active') && BldScr.busy()) {
+            BldScr.cancel();
+            history.pushState({ screen: 'bld-scrambler-screen' }, '', '');
+            return;
+        }
+
         const pauseOverlay = document.getElementById('pause-overlay');
         if (pauseOverlay.classList.contains('active')) {
             resumeGame();
@@ -361,6 +376,7 @@ async function selectPieceType(pieceType) {
 
 async function selectBuffer(buffer) {
     currentBuffer = buffer;
+    document.getElementById('btn-start-scrambler').classList.toggle('hidden', !BldScr.canUse(currentPieceType, buffer));
     selectedCases.clear();
     setActiveSubset(null);
 
@@ -1025,6 +1041,8 @@ async function renderStatsTab(tab) {
     if (tab === 'global') {
         const stats = await getGlobalStats();
         panel.innerHTML = `<div class="global-stats">${renderGlobalStats(stats)}</div>`;
+    } else if (tab === 'scrambler') {
+        panel.innerHTML = await BldScr.renderStatsPanel();
     } else {
         const pieceType = tab;
         const buffers = await getBuffersForPiece(pieceType);
