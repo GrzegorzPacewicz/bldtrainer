@@ -1,6 +1,6 @@
 // Ekran Scramblera BLD: scramble z zadaną pierwszą parą (rogi UFR / krawędzie UF), timer, sesje, statystyki
 const BldScr = (() => {
-    let state = 'idle';          // idle | inspecting | holding | timing
+    let state = 'idle';          // idle | holding | timing
     let holdFrom = 'idle';
     let type = 'corners';        // typ elementów, którego pierwsza para jest ćwiczona
     let pairs = [];              // [{t1, t2}] z ostatniego wyboru w drillerze
@@ -9,7 +9,6 @@ const BldScr = (() => {
     let scrHistory = [];
     let pos = -1;
     let startTime = 0;
-    let inspectStart = 0;
     let tick = null;
     let holdTimeout = null;
     let holdReady = false;
@@ -24,7 +23,6 @@ const BldScr = (() => {
     const el = id => document.getElementById(id);
     const variantKind = () => localStorage.getItem(`bldScrVariant:${type}`) || 'only';
     const sessionVariant = () => (variantKind() === 'full' ? 'full' : type);
-    const inspectionOn = () => localStorage.getItem('bldScrInspection') === 'on';
     const exerciseMode = () => localStorage.getItem(`bldScrMode:${type}`) || 'pair';
     const pairSetting = () => JSON.parse(localStorage.getItem(`bldScrPair:${type}`) || 'null') || { t1: '', t2: '', both: true };
     const savePairSetting = v => localStorage.setItem(`bldScrPair:${type}`, JSON.stringify(v));
@@ -214,8 +212,6 @@ const BldScr = (() => {
             ? `${pairs.length} par z ostatniego wyboru w drillerze (${type === 'corners' ? 'rogi UFR' : 'krawędzie UF'}). Kolejność w parze losowana przy każdym scramblu.`
             : 'Brak par — w drillerze wybierz podzbiór (np. Słabe) i naciśnij „Scrambler z tym wyborem”.';
 
-        el('bscr-inspection').textContent = `Inspekcja: ${inspectionOn() ? 'wł.' : 'wył.'}`;
-        el('bscr-inspection').classList.toggle('active', inspectionOn());
     }
 
     function setTimerText(t, cls = '') {
@@ -227,22 +223,6 @@ const BldScr = (() => {
     function setFocus(on) { el('bld-scrambler-screen').classList.toggle('focus', on); }
 
     // ---------- Timer ----------
-    function startInspection() {
-        state = 'inspecting';
-        inspectStart = performance.now();
-        setFocus(true);
-        clearInterval(tick);
-        const upd = () => {
-            if (state !== 'inspecting') return;
-            const t = (performance.now() - inspectStart) / 1000;
-            if (t < 15) setTimerText(String(Math.ceil(15 - t)), 'inspect');
-            else if (t < 17) setTimerText('+2', 'inspect over');
-            else setTimerText('DNF', 'inspect over');
-        };
-        upd();
-        tick = setInterval(upd, 100);
-    }
-
     function startTiming() {
         clearInterval(tick);
         state = 'timing';
@@ -299,25 +279,22 @@ const BldScr = (() => {
         el('bscr-session-menu').classList.add('hidden');
         if (!current) return;
         if (state === 'timing') { stopTiming(); return; }
-        if (state !== 'idle' && state !== 'inspecting') return;
+        if (state !== 'idle') return;
         collapseExercise();
-        if (state === 'idle' && inspectionOn()) { holdFrom = 'start-inspection'; state = 'holding'; return; }
         holdFrom = state;
         state = 'holding';
-        if (holdFrom === 'idle') hidePenaltyBar();
-        if (holdFrom === 'idle') setTimerText('0.00');
+        hidePenaltyBar();
+        setTimerText('0.00');
         el('bscr-timer').classList.add('holding');
         holdTimeout = setTimeout(() => {
             holdTimeout = null;
             holdReady = true;
             el('bscr-timer').classList.replace('holding', 'ready');
-            if (holdFrom === 'inspecting') el('bscr-timer').textContent = '0.00';
         }, HOLD);
     }
 
     function release() {
         if (state !== 'holding') return;
-        if (holdFrom === 'start-inspection') { startInspection(); return; }
         const ready = holdReady;
         clearHold();
         if (ready) startTiming();
@@ -541,11 +518,6 @@ const BldScr = (() => {
             restartScrambles();
             el('bscr-delta').textContent = '';
             resolveSession(sessionVariant()).then(renderStats);
-        });
-        el('bscr-inspection').addEventListener('click', () => {
-            if (busy()) return;
-            localStorage.setItem('bldScrInspection', inspectionOn() ? 'off' : 'on');
-            renderControls();
         });
         el('btn-bscr-next').addEventListener('click', () => { if (!busy()) newScramble(); });
         el('btn-bscr-prev').addEventListener('click', () => { if (!busy()) prevScramble(); });

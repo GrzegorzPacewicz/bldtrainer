@@ -347,6 +347,9 @@ GitHub Pages + Cloudflare subdomain
 
 ## Changelog
 
+### v2.21 (2026-12-08)
+- Scrambler: usunięta inspekcja (w BLD niepotrzebna)
+
 ### v2.20 (2026-12-08)
 - Scrambler: kary +2 i DNF (pasek OK / +2 / DNF po ułożeniu, menu wiersza na liście czasów); średnie według WCA, skuteczność; menu sesji chowa się po dotknięciu w dowolnym miejscu
 
@@ -356,7 +359,7 @@ GitHub Pages + Cloudflare subdomain
 - Rozmiary zgodne z wytycznymi dotykowymi: cele min. 44×44 px, tekst w polach 16 px
 
 ### v2.18 (2026-12-08)
-- Scrambler: pełne scramble 3BLD z zadaną pierwszą parą memo (rogi z UFR, krawędzie z UF) — pary z wybranego podzbioru (kolejność losowana) albo wybrana litera na pierwszym/drugim/dowolnym miejscu; warianty tylko rogi / tylko krawędzie / pełne; timer przytrzymaj-i-puść, inspekcja, sesje (nowa codziennie, ręczne, scalanie), tabela czasów; zakładka Scrambler w statystykach. Solver: min2phase.js (cs0x7f, MIT)
+- Scrambler: pełne scramble 3BLD z zadaną pierwszą parą memo (rogi z UFR, krawędzie z UF) — pary z wybranego podzbioru (kolejność losowana) albo wybrana litera na pierwszym/drugim/dowolnym miejscu; warianty tylko rogi / tylko krawędzie / pełne; timer przytrzymaj-i-puść, sesje (nowa codziennie, ręczne, scalanie), tabela czasów; zakładka Scrambler w statystykach. Solver: min2phase.js (cs0x7f, MIT)
 
 ### v2.17 (2026-10-23)
 

@@ -2250,3 +2250,4 @@ h3 {
 .scr-row-pen .btn.active { outline: 2px solid var(--accent); }
 .scr-row-sheet .modal-actions .btn { min-height: 48px; }
 #bld-scrambler-screen.focus .scr-penalty { visibility: hidden; }
+#bld-scrambler-screen .scr-sub { justify-content: center; margin-top: 0.35rem; }
