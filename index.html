@@ -16,7 +16,7 @@
     <link rel="icon" type="image/svg+xml" href="icons/icon.svg" />
     <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
     <title>BLD AlgDriller</title>
-    <link rel="stylesheet" href="css/style.css?v=34" />
+    <link rel="stylesheet" href="css/style.css?v=35" />
   </head>
   <body>
     <div id="app">
@@ -63,7 +63,7 @@
         </div>
         <button id="btn-help" class="btn btn-help">?</button>
         <div class="version">
-          <div>v2.19 | 2026-12-08</div>
+          <div>v2.20 | 2026-12-08</div>
           <div class="copyright">
             © 2026
             <a href="https://grzegorzpacewicz.pl" target="_blank" rel="noopener"
@@ -395,6 +395,11 @@
           <div id="bscr-pair" class="scr-pair"></div>
           <div id="bscr-aos" class="scr-aos"></div>
         </div>
+        <div id="bscr-penalty" class="scr-penalty hidden" role="group" aria-label="Kara dla ostatniego ułożenia">
+          <button type="button" data-pen="0">OK</button>
+          <button type="button" data-pen="2">+2</button>
+          <button type="button" data-pen="dnf">DNF</button>
+        </div>
         <div class="scr-bottom">
           <table id="bscr-stats" class="scr-stats"></table>
           <div class="scr-list">
@@ -598,7 +603,7 @@ Z  Azor     Bzik     Czapla</pre
               <li><strong>Z drillera</strong> — pary z ostatnio wybranego podzbioru w drillerze, kolejność losowana</li>
             </ul>
             <p>Warianty: <strong>tylko rogi / tylko krawędzie</strong> (drugi typ ułożony) albo <strong>pełne</strong>. Trzymanie: żółty na górze, niebieski z przodu.</p>
-            <p>Timer: przytrzymaj (czas zielony) i puść — start; dotknięcie — stop. Po zatrzymaniu widać, jaka była pierwsza para. Sesje (nowa codziennie, ręczne, scalanie) i tabela czasów jak w csTimerze; podsumowanie w Statystykach, zakładka Scrambler.</p>
+            <p>Timer: przytrzymaj (czas zielony) i puść — start; dotknięcie — stop. Po zatrzymaniu widać, jaka była pierwsza para, oraz przyciski <strong>OK / +2 / DNF</strong> dla tego ułożenia. Dotknięcie wiersza na liście: kara albo usunięcie czasu. Średnie według WCA (jeden DNF w ao5/ao12 odpada jako najgorszy, dwa dają DNF). Sesje (nowa codziennie, ręczne, scalanie) i tabela czasów jak w csTimerze; podsumowanie w Statystykach, zakładka Scrambler.</p>
           </section>
 
           <section>
@@ -807,6 +812,23 @@ Z  Azor     Bzik     Czapla</pre
     </div>
 
     <!-- Edit Algorithm Modal -->
+    <!-- Ułożenie z listy: kara / usuń -->
+    <div id="bscr-row-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="bscr-row-title">
+      <div class="modal-content scr-row-sheet">
+        <h3 id="bscr-row-title"></h3>
+        <p id="bscr-row-scramble" class="scr-row-scramble"></p>
+        <div class="scr-row-pen" role="group" aria-label="Kara">
+          <button type="button" class="btn btn-secondary" data-pen="0">OK</button>
+          <button type="button" class="btn btn-secondary" data-pen="2">+2</button>
+          <button type="button" class="btn btn-secondary" data-pen="dnf">DNF</button>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-danger" data-delete>Usuń czas</button>
+          <button type="button" class="btn btn-secondary" data-close>Anuluj</button>
+        </div>
+      </div>
+    </div>
+
     <!-- Scrambler: scalanie sesji -->
     <div id="bscr-merge-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="bscr-merge-title">
       <div class="modal-content">
@@ -855,7 +877,7 @@ Z  Azor     Bzik     Czapla</pre
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
-    <script src="js/db.js?v=25"></script>
+    <script src="js/db.js?v=26"></script>
     <script src="js/game.js?v=23"></script>
     <script src="js/speech.js?v=1"></script>
     <script src="js/import.js?v=24"></script>
@@ -863,7 +885,7 @@ Z  Azor     Bzik     Czapla</pre
     <script src="js/lib/min2phase.js?v=1"></script>
     <script src="js/bld-scrambler.js?v=1"></script>
     <script src="js/app.js?v=32"></script>
-    <script src="js/bld-scrambler-ui.js?v=2"></script>
+    <script src="js/bld-scrambler-ui.js?v=3"></script>
     <script>
       if ("serviceWorker" in navigator) {
         navigator.serviceWorker.register("/sw.js", { updateViaCache: "none" });

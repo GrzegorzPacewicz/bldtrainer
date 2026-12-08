@@ -307,6 +307,10 @@ async function getScrSolves(variant) {
     return list.sort((a, b) => a.date - b.date);
 }
 
+function putScrSolve(solve) {
+    return scrReq(db.transaction('scrSolves', 'readwrite').objectStore('scrSolves').put(solve));
+}
+
 function deleteScrSolve(id) {
     return scrReq(db.transaction('scrSolves', 'readwrite').objectStore('scrSolves').delete(id));
 }

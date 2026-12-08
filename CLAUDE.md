@@ -48,6 +48,7 @@ PWA do treningu algorytmów blindcubing (3BLD).
 ## Scrambler
 - Trzymanie: żółty U, niebieski F; litery z importu (lp → naklejki)
 - Sesje per wariant: `corners`, `edges`, `full`; nowa automatycznie każdego dnia
+- Kary: `solve.penalty` = 0 | 2 | 'dnf'; `effTime` (DNF = Infinity), ao5/ao12 WCA (1 DNF odpada, 2+ = DNF), mo3 z DNF = DNF; `putScrSolve` w db.js
 - UI: cele dotyku min. 44×44 px, pola formularzy 16 px (bez zoomu na iOS)
 
 ## Uruchomienie lokalne

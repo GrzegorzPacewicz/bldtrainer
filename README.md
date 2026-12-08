@@ -347,6 +347,9 @@ GitHub Pages + Cloudflare subdomain
 
 ## Changelog
 
+### v2.20 (2026-12-08)
+- Scrambler: kary +2 i DNF (pasek OK / +2 / DNF po ułożeniu, menu wiersza na liście czasów); średnie według WCA, skuteczność; menu sesji chowa się po dotknięciu w dowolnym miejscu
+
 ### v2.19 (2026-12-08)
 - Scrambler: wejście z menu głównego; przełącznik Rogi / Krawędzie na ekranie
 - Panel „Ćwiczenie” zamiast okna „zmień”: tryby Para (dwie litery, opcjonalnie w obie strony) / Litera (pozycja 1. / 2. / dowolna) / Z drillera; podsumowanie wyboru zawsze widoczne, panel zwija się po wyborze
