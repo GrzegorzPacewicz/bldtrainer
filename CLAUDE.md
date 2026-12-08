@@ -19,7 +19,7 @@ PWA do treningu algorytmów blindcubing (3BLD).
 - `js/app.js` — główna logika UI + pauza + obsługa historii (Android back)
 - `js/lib/min2phase.js` — solver (cs0x7f, MIT)
 - `js/bld-scrambler.js` — losowy stan + śledzenie pierwszej pary memo (rogi UFR / krawędzie UF), odrzucanie losowań aż para się zgadza; scramble = odwrotność rozwiązania min2phase. Nazwy naklejek jak w imporcie (`canonical`)
-- `js/bld-scrambler-ui.js` — ekran Scramblera (moduł `BldScr`): wejście z ekranu podzbioru (`open`), tryby: pary z wyboru (AB/BA losowo) / litera na pozycji; warianty `only`/`full`; timer przytrzymaj-i-puść; sesje; IndexedDB `scrSolves`, `scrSessions` (DB v3)
+- `js/bld-scrambler-ui.js` — ekran Scramblera (moduł `BldScr`): wejście z menu (`openFromMenu`) lub z ekranu podzbioru (`open` — zapisuje pary w `localStorage bldScrDriller:{typ}`), tryby: `pair` (dwie litery, opcja w obie strony) / `letter` (pozycja) / `driller`; panel „Ćwiczenie” (details); warianty `only`/`full`; timer przytrzymaj-i-puść; sesje; IndexedDB `scrSolves`, `scrSessions` (DB v3)
 - `sw.js` — Service Worker
 - `manifest.json` — PWA manifest
 
@@ -48,6 +48,7 @@ PWA do treningu algorytmów blindcubing (3BLD).
 ## Scrambler
 - Trzymanie: żółty U, niebieski F; litery z importu (lp → naklejki)
 - Sesje per wariant: `corners`, `edges`, `full`; nowa automatycznie każdego dnia
+- UI: cele dotyku min. 44×44 px, pola formularzy 16 px (bez zoomu na iOS)
 
 ## Uruchomienie lokalne
 ```bash

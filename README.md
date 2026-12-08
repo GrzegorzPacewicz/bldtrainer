@@ -347,6 +347,11 @@ GitHub Pages + Cloudflare subdomain
 
 ## Changelog
 
+### v2.19 (2026-12-08)
+- Scrambler: wejście z menu głównego; przełącznik Rogi / Krawędzie na ekranie
+- Panel „Ćwiczenie” zamiast okna „zmień”: tryby Para (dwie litery, opcjonalnie w obie strony) / Litera (pozycja 1. / 2. / dowolna) / Z drillera; podsumowanie wyboru zawsze widoczne, panel zwija się po wyborze
+- Rozmiary zgodne z wytycznymi dotykowymi: cele min. 44×44 px, tekst w polach 16 px
+
 ### v2.18 (2026-12-08)
 - Scrambler: pełne scramble 3BLD z zadaną pierwszą parą memo (rogi z UFR, krawędzie z UF) — pary z wybranego podzbioru (kolejność losowana) albo wybrana litera na pierwszym/drugim/dowolnym miejscu; warianty tylko rogi / tylko krawędzie / pełne; timer przytrzymaj-i-puść, inspekcja, sesje (nowa codziennie, ręczne, scalanie), tabela czasów; zakładka Scrambler w statystykach. Solver: min2phase.js (cs0x7f, MIT)
 

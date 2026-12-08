@@ -3,7 +3,7 @@ const BldScr = (() => {
     let state = 'idle';          // idle | inspecting | holding | timing
     let holdFrom = 'idle';
     let type = 'corners';        // typ elementów, którego pierwsza para jest ćwiczona
-    let pairs = [];              // [{t1, t2, lp}] z wyboru w drillerze
+    let pairs = [];              // [{t1, t2}] z ostatniego wyboru w drillerze
     let letterMap = new Map();   // naklejka → litera
     let current = null;
     let scrHistory = [];
@@ -24,6 +24,9 @@ const BldScr = (() => {
     const sessionVariant = () => (variantKind() === 'full' ? 'full' : type);
     const inspectionOn = () => localStorage.getItem('bldScrInspection') === 'on';
     const exerciseMode = () => localStorage.getItem(`bldScrMode:${type}`) || 'pair';
+    const pairSetting = () => JSON.parse(localStorage.getItem(`bldScrPair:${type}`) || 'null') || { t1: '', t2: '', both: true };
+    const savePairSetting = v => localStorage.setItem(`bldScrPair:${type}`, JSON.stringify(v));
+    const drillerPairs = () => JSON.parse(localStorage.getItem(`bldScrDriller:${type}`) || '[]');
     const exerciseLetters = () => JSON.parse(localStorage.getItem(`bldScrLetters:${type}`) || '[]');
     const exercisePosition = () => Number(localStorage.getItem(`bldScrPos:${type}`) || '1');
     const VARIANT_LABEL = { corners: 'Tylko rogi', edges: 'Tylko krawędzie', full: 'Pełne' };
@@ -40,9 +43,10 @@ const BldScr = (() => {
         return a && b ? `${a}${b}` : `${t1} ${t2}`;
     };
 
-    // Wejście z ekranu wyboru podzbioru
-    async function open(pieceType, buffer, selectedAlgs, allAlgs) {
+    async function loadType(pieceType) {
         type = pieceType;
+        localStorage.setItem('bldScrType', type);
+        const allAlgs = await getAlgorithmsByPieceAndBuffer(type, BUFFERS[type]);
         letterMap = new Map();
         allAlgs.forEach(a => {
             if (a.lp && a.lp.length === 2 && a.target2) {
@@ -50,14 +54,23 @@ const BldScr = (() => {
                 letterMap.set(BldScrambler.canonical(a.target2), a.lp[1]);
             }
         });
-        pairs = selectedAlgs
-            .filter(a => a.target2 && BldScrambler.possiblePair(type, a.target1, a.target2))
-            .map(a => ({ t1: BldScrambler.canonical(a.target1), t2: BldScrambler.canonical(a.target2), lp: a.lp }));
-        if (exerciseMode() === 'pair' && !pairs.length) {
-            localStorage.setItem(`bldScrMode:${type}`, 'letter');
+        pairs = drillerPairs().filter(([t1, t2]) => BldScrambler.possiblePair(type, t1, t2)).map(([t1, t2]) => ({ t1, t2 }));
+    }
+
+    function exerciseReady() {
+        return !!currentWant();
+    }
+
+    function collapseExercise() {
+        if (el('bscr-exercise-box').open) {
+            el('bscr-exercise-box').open = false;
+            localStorage.setItem('bldScrExerciseOpen', '0');
         }
+    }
+
+    function start() {
         renderControls();
-        showScreen('bld-scrambler-screen');
+        el('bscr-exercise-box').open = !exerciseReady();
         el('bscr-scramble').textContent = 'Generuję…';
         el('bscr-pair').textContent = '';
         el('bscr-delta').textContent = '';
@@ -66,8 +79,39 @@ const BldScr = (() => {
         setTimeout(async () => { newScramble(); await resolveSession(sessionVariant()); renderStats(); }, 30);
     }
 
+    // Wejście z ekranu wyboru podzbioru: zapamiętuje pary z wyboru i przełącza na tryb „Z drillera”
+    async function open(pieceType, buffer, selectedAlgs) {
+        const list = selectedAlgs
+            .filter(a => a.target2 && BldScrambler.possiblePair(pieceType, a.target1, a.target2))
+            .map(a => [BldScrambler.canonical(a.target1), BldScrambler.canonical(a.target2)]);
+        localStorage.setItem(`bldScrDriller:${pieceType}`, JSON.stringify(list));
+        localStorage.setItem(`bldScrMode:${pieceType}`, 'driller');
+        await loadType(pieceType);
+        showScreen('bld-scrambler-screen');
+        start();
+    }
+
+    // Wejście z menu głównego
+    async function openFromMenu() {
+        await loadType(localStorage.getItem('bldScrType') || 'corners');
+        showScreen('bld-scrambler-screen');
+        start();
+    }
+
+    function restartScrambles() {
+        renderControls();
+        scrHistory = [];
+        pos = -1;
+        newScramble();
+    }
+
     function currentWant() {
         if (exerciseMode() === 'pair') {
+            const p = pairSetting();
+            if (!p.t1 || !p.t2 || !BldScrambler.possiblePair(type, p.t1, p.t2)) return null;
+            return p.both && Math.random() < 0.5 ? { mode: 'pair', t1: p.t2, t2: p.t1 } : { mode: 'pair', t1: p.t1, t2: p.t2 };
+        }
+        if (exerciseMode() === 'driller') {
             if (!pairs.length) return null;
             const p = pairs[Math.floor(Math.random() * pairs.length)];
             return Math.random() < 0.5 ? { mode: 'pair', t1: p.t1, t2: p.t2 } : { mode: 'pair', t1: p.t2, t2: p.t1 };
@@ -81,15 +125,20 @@ const BldScr = (() => {
         if (pos < scrHistory.length - 1) { pos++; showCurrent(); return; }
         const want = currentWant();
         if (!want) {
-            el('bscr-scramble').textContent = exerciseMode() === 'pair'
-                ? 'Brak par do ćwiczenia — wybierz podzbiór w drillerze albo przełącz na tryb litery.'
-                : 'Wybierz literę (Ćwiczenie → zmień).';
+            el('bscr-scramble').classList.add('scr-msg');
+            el('bscr-exercise-box').open = true;
+            el('bscr-scramble').textContent = {
+                pair: 'Wybierz dwie litery z różnych elementów (panel Ćwiczenie).',
+                letter: 'Zaznacz literę w panelu Ćwiczenie.',
+                driller: 'Brak par z drillera — wybierz podzbiór w drillerze i naciśnij „Scrambler z tym wyborem”.',
+            }[exerciseMode()];
             current = null;
             return;
         }
         try {
             current = BldScrambler.generate(variantKind(), type, want);
         } catch (e) {
+            el('bscr-scramble').classList.add('scr-msg');
             el('bscr-scramble').textContent = `Błąd: ${e.message}`;
             current = null;
             return;
@@ -108,6 +157,7 @@ const BldScr = (() => {
 
     function showCurrent() {
         current = scrHistory[pos];
+        el('bscr-scramble').classList.remove('scr-msg');
         el('bscr-scramble').textContent = current.scramble;
         el('btn-bscr-prev').disabled = pos <= 0;
         el('bscr-pair').textContent = '';
@@ -115,16 +165,53 @@ const BldScr = (() => {
     }
 
     function exerciseLabel() {
-        if (exerciseMode() === 'pair') return `pary z wyboru (${pairs.length}) w obie strony`;
-        const letters = exerciseLetters().map(letterOf).join(', ') || '—';
-        const posLabel = { 1: 'pierwsza litera', 2: 'druga litera', 0: 'dowolne miejsce' }[exercisePosition()];
-        return `litera ${letters} · ${posLabel}`;
+        const mode = exerciseMode();
+        if (mode === 'pair') {
+            const p = pairSetting();
+            if (!p.t1 || !p.t2) return 'wybierz parę';
+            if (!BldScrambler.possiblePair(type, p.t1, p.t2)) return 'niemożliwa para (ten sam element)';
+            return `para ${letterOf(p.t1)}${letterOf(p.t2)}${p.both ? ` ⇄ ${letterOf(p.t2)}${letterOf(p.t1)}` : ''}`;
+        }
+        if (mode === 'driller') return `${pairs.length} par z drillera, w obie strony`;
+        const letters = exerciseLetters().map(letterOf).join(', ');
+        if (!letters) return 'zaznacz literę';
+        const posLabel = { 1: 'na 1. miejscu', 2: 'na 2. miejscu', 0: 'na dowolnym miejscu' }[exercisePosition()];
+        return `${letters} ${posLabel}`;
+    }
+
+    function letterStickers() {
+        const buf = type === 'corners' ? 0 : 1;
+        return [...BldScrambler.STICKERS[type].entries()]
+            .filter(([, s]) => s.piece !== buf)
+            .map(([name]) => name)
+            .sort((a, b) => letterOf(a).localeCompare(letterOf(b), 'pl') || a.localeCompare(b));
     }
 
     function renderControls() {
-        el('bscr-variant').innerHTML = [[type, VARIANT_LABEL[type]], ['full', VARIANT_LABEL.full]].map(([k, l]) =>
-            `<button type="button" data-variant="${k === 'full' ? 'full' : 'only'}" class="${(k === 'full') === (variantKind() === 'full') ? 'active' : ''}">${l}</button>`).join('');
-        el('bscr-exercise').textContent = `Pierwsza para ${type === 'corners' ? 'rogów (UFR)' : 'krawędzi (UF)'}: ${exerciseLabel()}`;
+        document.querySelectorAll('#bscr-type [data-type]').forEach(b => b.classList.toggle('active', b.dataset.type === type));
+        el('bscr-variant').innerHTML = [['only', 'Tylko', VARIANT_LABEL[type]], ['full', 'Pełne', 'Pełne scramble']].map(([k, l, t]) =>
+            `<button type="button" data-variant="${k}" title="${t}" class="${k === variantKind() ? 'active' : ''}">${l}</button>`).join('');
+        const mode = exerciseMode();
+        document.querySelectorAll('#bscr-ex-mode [data-mode]').forEach(b => b.classList.toggle('active', b.dataset.mode === mode));
+        document.querySelectorAll('#bld-scrambler-screen .scr-ex-panel').forEach(p => p.classList.toggle('hidden', p.dataset.panel !== mode));
+        el('bscr-ex-summary').textContent = exerciseLabel();
+
+        const stickers = letterStickers();
+        const opts = sel => '<option value="">—</option>' + stickers.map(s =>
+            `<option value="${s}" ${s === sel ? 'selected' : ''}>${escapeHtml(letterOf(s))}${letterMap.has(s) ? '' : ''} (${s})</option>`).join('');
+        const p = pairSetting();
+        el('bscr-pair-1').innerHTML = opts(p.t1);
+        el('bscr-pair-2').innerHTML = opts(p.t2);
+        el('bscr-pair-both').checked = p.both !== false;
+
+        document.querySelectorAll('#bscr-ex-pos [data-pos]').forEach(b => b.classList.toggle('active', Number(b.dataset.pos) === exercisePosition()));
+        const chosen = new Set(exerciseLetters());
+        el('bscr-ex-letters').innerHTML = stickers.map(s =>
+            `<button type="button" class="chip ${chosen.has(s) ? 'on' : ''}" data-sticker="${s}" aria-pressed="${chosen.has(s)}" title="${s}">${escapeHtml(letterOf(s))}</button>`).join('');
+        el('bscr-ex-driller-info').textContent = pairs.length
+            ? `${pairs.length} par z ostatniego wyboru w drillerze (${type === 'corners' ? 'rogi UFR' : 'krawędzie UF'}). Kolejność w parze losowana przy każdym scramblu.`
+            : 'Brak par — w drillerze wybierz podzbiór (np. Słabe) i naciśnij „Scrambler z tym wyborem”.';
+
         el('bscr-inspection').textContent = `Inspekcja: ${inspectionOn() ? 'wł.' : 'wył.'}`;
         el('bscr-inspection').classList.toggle('active', inspectionOn());
     }
@@ -208,6 +295,7 @@ const BldScr = (() => {
         if (!current) return;
         if (state === 'timing') { stopTiming(); return; }
         if (state !== 'idle' && state !== 'inspecting') return;
+        collapseExercise();
         if (state === 'idle' && inspectionOn()) { holdFrom = 'start-inspection'; state = 'holding'; return; }
         holdFrom = state;
         state = 'holding';
@@ -331,32 +419,6 @@ const BldScr = (() => {
         renderStats();
     }
 
-    // ---------- Ćwiczenie (tryb par / litery) ----------
-    function openExercise() {
-        const stickers = [...BldScrambler.STICKERS[type].entries()]
-            .filter(([, s]) => s.piece !== (type === 'corners' ? 0 : 1))
-            .map(([name]) => name)
-            .sort((a, b) => letterOf(a).localeCompare(letterOf(b), 'pl'));
-        const chosen = new Set(exerciseLetters());
-        el('bscr-ex-letters').innerHTML = stickers.map(s =>
-            `<button type="button" class="chip ${chosen.has(s) ? 'on' : ''}" data-sticker="${s}" title="${s}">${escapeHtml(letterOf(s))}</button>`).join('');
-        document.querySelectorAll('#bscr-ex-mode [data-mode]').forEach(b => b.classList.toggle('active', b.dataset.mode === exerciseMode()));
-        document.querySelectorAll('#bscr-ex-pos [data-pos]').forEach(b => b.classList.toggle('active', Number(b.dataset.pos) === exercisePosition()));
-        el('bscr-ex-pairs-info').textContent = pairs.length
-            ? `${pairs.length} par z wyboru w drillerze; kolejność (AB / BA) losowana przy każdym scramblu.`
-            : 'Brak par — wróć do drillera i wybierz podzbiór.';
-        el('bscr-ex-letter-box').classList.toggle('hidden', exerciseMode() !== 'letter');
-        el('bscr-ex-modal').classList.add('active');
-    }
-
-    function closeExercise() {
-        el('bscr-ex-modal').classList.remove('active');
-        renderControls();
-        scrHistory = [];
-        pos = -1;
-        newScramble();
-    }
-
     // ---------- Statystyki ----------
     const fmtT = v => (v === null || v === undefined || isNaN(v) ? '-' : v.toFixed(2));
     const meanOf = a => (a.length ? a.reduce((x, y) => x + y, 0) / a.length : NaN);
@@ -423,10 +485,7 @@ const BldScr = (() => {
             const b = e.target.closest('[data-variant]');
             if (!b || busy()) return;
             localStorage.setItem(`bldScrVariant:${type}`, b.dataset.variant);
-            renderControls();
-            scrHistory = [];
-            pos = -1;
-            newScramble();
+            restartScrambles();
             el('bscr-delta').textContent = '';
             resolveSession(sessionVariant()).then(renderStats);
         });
@@ -437,28 +496,42 @@ const BldScr = (() => {
         });
         el('btn-bscr-next').addEventListener('click', () => { if (!busy()) newScramble(); });
         el('btn-bscr-prev').addEventListener('click', () => { if (!busy()) prevScramble(); });
-        el('btn-bscr-exercise').addEventListener('click', () => { if (!busy()) openExercise(); });
+        el('bscr-type').addEventListener('click', async e => {
+            const b = e.target.closest('[data-type]');
+            if (!b || busy() || b.dataset.type === type) return;
+            await loadType(b.dataset.type);
+            el('bscr-delta').textContent = '';
+            el('bscr-pair').textContent = '';
+            restartScrambles();
+            await resolveSession(sessionVariant());
+            renderStats();
+        });
         el('bscr-ex-mode').addEventListener('click', e => {
             const b = e.target.closest('[data-mode]');
-            if (!b) return;
+            if (!b || busy()) return;
             localStorage.setItem(`bldScrMode:${type}`, b.dataset.mode);
-            openExercise();
+            restartScrambles();
         });
+        const onPairChange = e => {
+            savePairSetting({ t1: el('bscr-pair-1').value, t2: el('bscr-pair-2').value, both: el('bscr-pair-both').checked });
+            restartScrambles();
+            if (e.target.id !== 'bscr-pair-both' && current) collapseExercise();
+        };
+        ['bscr-pair-1', 'bscr-pair-2', 'bscr-pair-both'].forEach(id => el(id).addEventListener('change', onPairChange));
         el('bscr-ex-pos').addEventListener('click', e => {
             const b = e.target.closest('[data-pos]');
-            if (!b) return;
+            if (!b || busy()) return;
             localStorage.setItem(`bldScrPos:${type}`, b.dataset.pos);
-            openExercise();
+            restartScrambles();
         });
         el('bscr-ex-letters').addEventListener('click', e => {
             const b = e.target.closest('[data-sticker]');
-            if (!b) return;
+            if (!b || busy()) return;
             const set = new Set(exerciseLetters());
             set.has(b.dataset.sticker) ? set.delete(b.dataset.sticker) : set.add(b.dataset.sticker);
             localStorage.setItem(`bldScrLetters:${type}`, JSON.stringify([...set]));
-            b.classList.toggle('on');
+            restartScrambles();
         });
-        el('bscr-ex-ok').addEventListener('click', closeExercise);
         el('bscr-times').addEventListener('click', async e => {
             const row = e.target.closest('.scr-row');
             if (!row || busy()) return;
@@ -495,7 +568,8 @@ const BldScr = (() => {
         tap.addEventListener('mousedown', e => { e.preventDefault(); if (Date.now() - lastTouchAt > 800) press(); });
         tap.addEventListener('mouseup', () => { if (Date.now() - lastTouchAt > 800) release(); });
         document.addEventListener('keydown', e => {
-            if (!el('bld-scrambler-screen').classList.contains('active') || el('bscr-ex-modal').classList.contains('active')) return;
+            if (!el('bld-scrambler-screen').classList.contains('active')) return;
+            if (['SELECT', 'INPUT'].includes(document.activeElement?.tagName)) return;
             if (e.code === 'Space') { e.preventDefault(); if (!e.repeat) press(); }
             else if (e.code === 'Escape' && busy()) { e.preventDefault(); cancel(); }
         });
@@ -504,5 +578,5 @@ const BldScr = (() => {
         });
     }
 
-    return { init, open, busy, cancel, canUse, renderStatsPanel };
+    return { init, open, openFromMenu, busy, cancel, canUse, renderStatsPanel };
 })();

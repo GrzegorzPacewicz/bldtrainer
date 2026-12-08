@@ -27,6 +27,9 @@ document.addEventListener('DOMContentLoaded', async () => {
     initCollapsible('game-settings', 'gameSettingsOpen');
     BldScr.init();
     document.getElementById('btn-start-scrambler').addEventListener('click', startScrambler);
+    document.getElementById('btn-scrambler').addEventListener('click', () => BldScr.openFromMenu());
+    if (localStorage.getItem('bldScrExerciseOpen') === null) localStorage.setItem('bldScrExerciseOpen', '1');
+    initCollapsible('bscr-exercise-box', 'bldScrExerciseOpen');
 });
 
 // Scrambler: pełne scramble z pierwszą parą z bieżącego wyboru
