@@ -16,7 +16,7 @@
     <link rel="icon" type="image/svg+xml" href="icons/icon.svg" />
     <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
     <title>BLD AlgDriller</title>
-    <link rel="stylesheet" href="css/style.css?v=36" />
+    <link rel="stylesheet" href="css/style.css?v=37" />
   </head>
   <body>
     <div id="app">
@@ -63,7 +63,7 @@
         </div>
         <button id="btn-help" class="btn btn-help">?</button>
         <div class="version">
-          <div>v2.21 | 2026-12-08</div>
+          <div>v2.22 | 2026-12-10</div>
           <div class="copyright">
             © 2026
             <a href="https://grzegorzpacewicz.pl" target="_blank" rel="noopener"
@@ -338,54 +338,15 @@
       <!-- Scrambler BLD -->
       <div id="bld-scrambler-screen" class="screen">
         <div class="scr-top">
-          <button id="btn-bscr-back" class="btn btn-small btn-secondary scr-back" aria-label="Wróć">←</button>
-          <div class="segmented scr-type" id="bscr-type">
-            <button type="button" data-type="corners">Rogi</button>
-            <button type="button" data-type="edges">Krawędzie</button>
-          </div>
-          <div class="segmented scr-variant" id="bscr-variant"></div>
+          <button id="btn-bscr-back" class="scr-icon" aria-label="Menu" title="Menu">←</button>
+          <button id="btn-bscr-pill" class="scr-pill" aria-label="Ustawienia ćwiczenia"><span id="bscr-pill-text"></span><span class="scr-pill-caret" aria-hidden="true">▾</span></button>
+          <button id="btn-bscr-settings" class="scr-icon" aria-label="Ustawienia" title="Ustawienia">⚙</button>
         </div>
-        <details class="scr-exercise" id="bscr-exercise-box" open>
-          <summary>
-            <span class="scr-ex-title">Ćwiczenie</span>
-            <span id="bscr-ex-summary" class="scr-ex-summary"></span>
-          </summary>
-          <div class="segmented scr-ex-mode" id="bscr-ex-mode">
-            <button type="button" data-mode="pair">Para</button>
-            <button type="button" data-mode="letter">Litera</button>
-            <button type="button" data-mode="driller">Z drillera</button>
-          </div>
-          <div class="scr-ex-panel" data-panel="pair">
-            <div class="scr-pair-pick">
-              <label>Pierwsza
-                <select id="bscr-pair-1" class="scr-select"></select>
-              </label>
-              <label>Druga
-                <select id="bscr-pair-2" class="scr-select"></select>
-              </label>
-            </div>
-            <label class="scr-toggle"><input type="checkbox" id="bscr-pair-both" /> W obie strony (losowo AD / DA)</label>
-          </div>
-          <div class="scr-ex-panel" data-panel="letter">
-            <div class="segmented scr-ex-pos" id="bscr-ex-pos">
-              <button type="button" data-pos="1">1. litera</button>
-              <button type="button" data-pos="2">2. litera</button>
-              <button type="button" data-pos="0">Dowolna</button>
-            </div>
-            <div id="bscr-ex-letters" class="group-chips scr-letters"></div>
-          </div>
-          <div class="scr-ex-panel" data-panel="driller">
-            <p id="bscr-ex-driller-info" class="scr-ex-info"></p>
-          </div>
-        </details>
         <div class="scr-body">
-          <div class="scr-nav">
-            <button id="btn-bscr-prev" class="scr-btn">← Poprzedni</button>
-            <button id="btn-bscr-next" class="scr-btn">Następny →</button>
-          </div>
-          <div id="bscr-scramble" class="scr-scramble"></div>
-          <div class="scr-sub">
-            <span class="scr-hint">Żółty na górze, niebieski z przodu</span>
+          <div class="scr-scramble-row">
+            <button id="btn-bscr-prev" class="scr-arrow" aria-label="Poprzedni scramble">‹</button>
+            <div id="bscr-scramble" class="scr-scramble"></div>
+            <button id="btn-bscr-next" class="scr-arrow" aria-label="Następny scramble">›</button>
           </div>
         </div>
         <div id="bscr-tap" class="scr-tap">
@@ -393,6 +354,7 @@
           <div id="bscr-delta" class="scr-delta"></div>
           <div id="bscr-pair" class="scr-pair"></div>
           <div id="bscr-aos" class="scr-aos"></div>
+          <div class="scr-hint2">Żółty na górze, niebieski z przodu</div>
         </div>
         <div id="bscr-penalty" class="scr-penalty hidden" role="group" aria-label="Kara dla ostatniego ułożenia">
           <button type="button" data-pen="0">OK</button>
@@ -400,25 +362,74 @@
           <button type="button" data-pen="dnf">DNF</button>
         </div>
         <div class="scr-bottom">
-          <table id="bscr-stats" class="scr-stats"></table>
-          <div class="scr-list">
-            <div class="scr-session-row">
-              <select id="bscr-session" class="scr-session" aria-label="Sesja"></select>
-              <button id="btn-bscr-session" class="scr-btn scr-icon-btn" aria-label="Opcje sesji">⋯</button>
-              <div id="bscr-session-menu" class="scr-session-menu hidden">
-                <button data-action="new">Nowa sesja</button>
-                <button data-action="rename">Zmień nazwę</button>
-                <button data-action="merge">Scal sesje…</button>
-                <button data-action="remove" class="danger">Usuń sesję</button>
-              </div>
-            </div>
+          <div class="scr-session-row">
             <div id="bscr-summary" class="scr-summary"></div>
+            <button id="btn-bscr-session" class="scr-icon" aria-label="Sesje">⋯</button>
+            <div id="bscr-session-menu" class="scr-session-menu hidden">
+              <label class="scr-session-pick">Sesja
+                <select id="bscr-session" class="scr-session"></select>
+              </label>
+              <button data-action="new">Nowa sesja</button>
+              <button data-action="rename">Zmień nazwę</button>
+              <button data-action="merge">Scal sesje…</button>
+              <button data-action="remove" class="danger">Usuń sesję</button>
+            </div>
+          </div>
+          <div class="scr-grid">
+            <table id="bscr-stats" class="scr-stats"></table>
             <div class="scr-list-scroll">
               <table class="scr-times">
                 <thead><tr><th>#</th><th>czas</th><th>ao5</th><th>ao12</th></tr></thead>
                 <tbody id="bscr-times"></tbody>
               </table>
             </div>
+          </div>
+        </div>
+
+        <!-- Ustawienia ćwiczenia (panel od dołu) -->
+        <div id="bscr-sheet" class="scr-sheet-wrap" role="dialog" aria-modal="true" aria-labelledby="bscr-sheet-title">
+          <div class="scr-sheet">
+            <div class="scr-sheet-head">
+              <h3 id="bscr-sheet-title">Ćwiczenie</h3>
+              <button type="button" class="scr-icon" data-close aria-label="Zamknij">✕</button>
+            </div>
+            <div class="scr-sheet-label">Elementy</div>
+            <div class="segmented" id="bscr-type">
+              <button type="button" data-type="corners">Rogi</button>
+              <button type="button" data-type="edges">Krawędzie</button>
+            </div>
+            <div class="scr-sheet-label">Scramble</div>
+            <div class="segmented" id="bscr-variant"></div>
+            <div class="scr-sheet-note" id="bscr-variant-note"></div>
+            <div class="scr-sheet-label">Pierwsza para</div>
+            <div class="segmented scr-ex-mode" id="bscr-ex-mode">
+              <button type="button" data-mode="pair">Para</button>
+              <button type="button" data-mode="letter">Litera</button>
+              <button type="button" data-mode="driller">Z drillera</button>
+            </div>
+            <div class="scr-ex-panel" data-panel="pair">
+              <div class="scr-pair-pick">
+                <label>Pierwsza
+                  <select id="bscr-pair-1" class="scr-select"></select>
+                </label>
+                <label>Druga
+                  <select id="bscr-pair-2" class="scr-select"></select>
+                </label>
+              </div>
+              <label class="scr-toggle"><input type="checkbox" id="bscr-pair-both" /> W obie strony (losowo AD / DA)</label>
+            </div>
+            <div class="scr-ex-panel" data-panel="letter">
+              <div class="segmented scr-ex-pos" id="bscr-ex-pos">
+                <button type="button" data-pos="1">1. litera</button>
+                <button type="button" data-pos="2">2. litera</button>
+                <button type="button" data-pos="0">Dowolna</button>
+              </div>
+              <div id="bscr-ex-letters" class="group-chips scr-letters"></div>
+            </div>
+            <div class="scr-ex-panel" data-panel="driller">
+              <p id="bscr-ex-driller-info" class="scr-ex-info"></p>
+            </div>
+            <button type="button" class="btn btn-primary scr-sheet-done" data-close>Gotowe</button>
           </div>
         </div>
       </div>
@@ -595,14 +606,14 @@ Z  Azor     Bzik     Czapla</pre
 
           <section>
             <h4>Scrambler</h4>
-            <p><strong>Scrambler</strong> (w menu albo na ekranie wyboru podzbioru) generuje scramble 3BLD, w których <strong>pierwsza para memo</strong> rogów (bufor UFR) lub krawędzi (bufor UF) jest ćwiczona. W panelu <strong>Ćwiczenie</strong>:</p>
+            <p><strong>Scrambler</strong> (w menu albo na ekranie wyboru podzbioru) generuje scramble 3BLD, w których <strong>pierwsza para memo</strong> rogów (bufor UFR) lub krawędzi (bufor UF) jest ćwiczona. Pasek u góry pokazuje, co ćwiczysz — dotknij go (albo ⚙), żeby otworzyć panel <strong>Ćwiczenie</strong> (rogi/krawędzie, tylko/pełne, pierwsza para):</p>
             <ul>
               <li><strong>Para</strong> — dwie wybrane litery, np. AD; opcja „w obie strony” losuje AD / DA</li>
               <li><strong>Litera</strong> — wybrana litera (lub kilka) na 1., 2. albo dowolnym miejscu pierwszej pary</li>
               <li><strong>Z drillera</strong> — pary z ostatnio wybranego podzbioru w drillerze, kolejność losowana</li>
             </ul>
             <p>Warianty: <strong>tylko rogi / tylko krawędzie</strong> (drugi typ ułożony) albo <strong>pełne</strong>. Trzymanie: żółty na górze, niebieski z przodu.</p>
-            <p>Timer: przytrzymaj (czas zielony) i puść — start; dotknięcie — stop. Po zatrzymaniu widać, jaka była pierwsza para, oraz przyciski <strong>OK / +2 / DNF</strong> dla tego ułożenia. Dotknięcie wiersza na liście: kara albo usunięcie czasu. Średnie według WCA (jeden DNF w ao5/ao12 odpada jako najgorszy, dwa dają DNF). Sesje (nowa codziennie, ręczne, scalanie) i tabela czasów jak w csTimerze; podsumowanie w Statystykach, zakładka Scrambler.</p>
+            <p>Timer: przytrzymaj (czas zielony) i puść — start; dotknięcie — stop. Po zatrzymaniu widać, jaka była pierwsza para, oraz przyciski <strong>OK / +2 / DNF</strong> dla tego ułożenia. Dotknięcie wiersza na liście: kara albo usunięcie czasu. Średnie według WCA (jeden DNF w ao5/ao12 odpada jako najgorszy, dwa dają DNF). Strzałki ‹ › przy scramblu — poprzedni / następny. Na dole jak w csTimerze: tabela czas/mo3/ao5/ao12 (zielony = nowy rekord) i lista czasów; sesje (nowa codziennie, ręczne, scalanie) w menu ⋯; podsumowanie w Statystykach, zakładka Scrambler.</p>
           </section>
 
           <section>
@@ -883,8 +894,8 @@ Z  Azor     Bzik     Czapla</pre
     <script src="js/stats.js?v=25"></script>
     <script src="js/lib/min2phase.js?v=1"></script>
     <script src="js/bld-scrambler.js?v=1"></script>
-    <script src="js/app.js?v=32"></script>
-    <script src="js/bld-scrambler-ui.js?v=4"></script>
+    <script src="js/app.js?v=33"></script>
+    <script src="js/bld-scrambler-ui.js?v=5"></script>
     <script>
       if ("serviceWorker" in navigator) {
         navigator.serviceWorker.register("/sw.js", { updateViaCache: "none" });

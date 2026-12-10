@@ -2251,3 +2251,103 @@ h3 {
 .scr-row-sheet .modal-actions .btn { min-height: 48px; }
 #bld-scrambler-screen.focus .scr-penalty { visibility: hidden; }
 #bld-scrambler-screen .scr-sub { justify-content: center; margin-top: 0.35rem; }
+
+/* v2.22: uproszczony ekran scramblera (jak w CFOP Driller) */
+/* v2.11: uproszczony ekran scramblera — pasek ustawień, panel od dołu, zwijane statystyki */
+#bld-scrambler-screen .scr-top { display: flex; align-items: center; gap: 0.5rem; }
+.scr-icon {
+    flex: none; width: 44px; height: 44px; border-radius: 0.6rem;
+    background: var(--bg-card); color: var(--text-primary); border: none;
+    font-size: 1.25rem; cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+}
+.scr-pill {
+    flex: 1; min-width: 0; height: 44px; border-radius: 22px; border: none; cursor: pointer;
+    background: var(--bg-card); color: var(--text-secondary); font-size: 1rem;
+    display: flex; align-items: center; justify-content: center; gap: 0.4rem; padding: 0 0.8rem;
+}
+.scr-pill > span:first-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.scr-pill b { color: var(--text-heading); }
+.scr-pill-caret { color: var(--accent); font-size: 0.85rem; }
+
+.scr-scramble-row { display: flex; align-items: center; gap: 0.25rem; margin-top: 1rem; }
+.scr-scramble-row .scr-scramble { flex: 1; margin-top: 0; }
+.scr-arrow {
+    flex: none; width: 44px; height: 44px; border: none; background: none; cursor: pointer;
+    color: var(--accent); font-size: 2rem; line-height: 1;
+}
+.scr-arrow:disabled { color: var(--text-secondary); opacity: 0.35; cursor: default; }
+#bld-scrambler-screen .scr-solution { margin-top: 0.6rem; }
+#bld-scrambler-screen .scr-net { margin: 0.6rem auto 0; width: min(46vw, 180px); max-width: none; padding: 0; background: none; }
+#bld-scrambler-screen .scr-net.hidden { display: none; }
+#bld-scrambler-screen .scr-hint { margin-top: 0.4rem; font-size: 0.85rem; color: var(--text-secondary); text-align: center; }
+#bld-scrambler-screen.focus .scr-hint { visibility: hidden; }
+
+/* Statystyki jak w csTimerze: sesja u góry, tabela z lewej, lista czasów z prawej */
+#bld-scrambler-screen .scr-bottom {
+    display: flex; flex-direction: column; gap: 0.35rem;
+    height: auto; max-height: none; padding: 0.5rem 0.6rem;
+    border-radius: 1rem;
+}
+.scr-grid { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0.5rem; align-items: start; }
+#bld-scrambler-screen .scr-stats { width: auto; margin: 0; }
+#bld-scrambler-screen .scr-stats td, #bld-scrambler-screen .scr-stats th { padding: 0.25rem 0.45rem; }
+#bld-scrambler-screen .scr-summary { text-align: center; font-size: 0.9rem; padding: 0 0 0.2rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#bld-scrambler-screen .scr-list-scroll { max-height: 150px; overflow-y: auto; }
+#bld-scrambler-screen .scr-times td { height: 40px; }
+#bld-scrambler-screen .scr-session-row { margin: 0; }
+#bld-scrambler-screen .scr-session { min-height: 44px; font-size: 16px; }
+
+/* Panel ustawień od dołu */
+.scr-sheet-wrap {
+    display: none; position: fixed; inset: 0; z-index: 60;
+    background: rgba(0, 0, 0, 0.55); align-items: flex-end; justify-content: center;
+}
+.scr-sheet-wrap.active { display: flex; }
+.scr-sheet {
+    width: min(560px, 100%); max-height: 92dvh; overflow-y: auto;
+    background: var(--bg-secondary); border-radius: 1.25rem 1.25rem 0 0;
+    padding: 1rem 1rem calc(1rem + var(--safe-bottom));
+    box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.5);
+}
+.scr-sheet-head { display: flex; justify-content: space-between; align-items: center; }
+.scr-sheet-head h3 { font-size: 1.2rem; color: var(--text-heading); }
+.scr-sheet-label { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-secondary); margin: 1rem 0 0.4rem; }
+.scr-sheet .segmented { display: flex; width: 100%; }
+.scr-sheet .segmented button { flex: 1; min-height: 44px; padding: 0 0.25rem; }
+.scr-variants { display: flex; flex-direction: column; gap: 0.4rem; }
+.scr-sheet-note { font-size: 0.85rem; color: var(--text-secondary); margin-top: 0.35rem; }
+.scr-switch {
+    width: 100%; min-height: 52px; display: flex; justify-content: space-between; align-items: center; gap: 1rem;
+    background: none; border: none; border-top: 1px solid var(--bg-card); color: var(--text-primary);
+    font-size: 1rem; text-align: left; cursor: pointer; padding: 0;
+}
+.scr-switch.hidden { display: none; }
+.scr-toggle { flex: none; width: 46px; height: 26px; border-radius: 13px; background: var(--bg-card-hover); position: relative; transition: background 0.15s; }
+.scr-toggle::after { content: ""; position: absolute; left: 3px; top: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; transition: left 0.15s; }
+.scr-switch[aria-checked="true"] .scr-toggle { background: var(--accent); }
+.scr-switch[aria-checked="true"] .scr-toggle::after { left: 23px; }
+.scr-sheet-done { width: 100%; min-height: 48px; margin-top: 1rem; }
+.scr-sheet-sub { font-size: 0.85rem; color: var(--text-secondary); margin-top: 0.2rem; }
+
+/* v2.14: sesja w menu ⋯, rekord w tabeli, bez ao5/ao12 pod timerem */
+#bld-scrambler-screen .scr-aos { display: none; }
+#bld-scrambler-screen .scr-session-row { display: flex; align-items: center; gap: 0.5rem; position: relative; }
+#bld-scrambler-screen .scr-session-row .scr-summary { flex: 1; min-width: 0; text-align: left; font-size: 0.95rem; padding: 0; }
+.scr-sname { color: var(--text-secondary); }
+#bld-scrambler-screen .scr-session-menu { min-width: 15rem; padding: 0; }
+.scr-session-pick { display: flex; flex-direction: column; gap: 0.3rem; padding: 0.6rem; font-size: 0.8rem; color: var(--text-secondary); border-bottom: 1px solid rgba(127, 127, 127, 0.2); }
+.scr-session-pick .scr-session { width: 100%; }
+#bld-scrambler-screen .scr-stats td.pb { color: var(--success); font-weight: 700; }
+
+#bld-scrambler-screen .scr-hint2 { margin-top: 0.4rem; font-size: 0.85rem; color: var(--text-secondary); text-align: center; }
+#bld-scrambler-screen.focus .scr-hint2 { visibility: hidden; }
+#bld-scrambler-screen .scr-grid .scr-list-scroll { max-height: 150px; overflow-y: auto; flex: none; }
+.scr-sheet .scr-pair-pick { display: flex; gap: 0.5rem; margin-top: 0.6rem; }
+.scr-sheet .scr-pair-pick label { flex: 1; display: flex; flex-direction: column; gap: 0.3rem; font-size: 0.85rem; color: var(--text-secondary); }
+.scr-sheet .scr-select { min-height: 44px; font-size: 16px; }
+.scr-sheet .scr-toggle { display: flex; align-items: center; gap: 0.5rem; min-height: 44px; margin-top: 0.4rem; }
+.scr-sheet .scr-toggle input { width: 20px; height: 20px; }
+.scr-sheet .scr-ex-panel { margin-top: 0.4rem; }
+.scr-sheet .scr-ex-panel.hidden { display: none; }
+.scr-sheet .scr-letters { margin-top: 0.6rem; max-height: none; overflow: visible; }
+.scr-sheet .scr-ex-info { margin-top: 0.6rem; color: var(--text-secondary); font-size: 0.95rem; }

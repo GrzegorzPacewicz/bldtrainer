@@ -61,16 +61,13 @@ const BldScr = (() => {
         return !!currentWant();
     }
 
-    function collapseExercise() {
-        if (el('bscr-exercise-box').open) {
-            el('bscr-exercise-box').open = false;
-            localStorage.setItem('bldScrExerciseOpen', '0');
-        }
-    }
+    function openSheet() { if (!busy()) el('bscr-sheet').classList.add('active'); }
+    function closeSheet() { el('bscr-sheet').classList.remove('active'); }
+    const collapseExercise = closeSheet;
 
     function start() {
         renderControls();
-        el('bscr-exercise-box').open = !exerciseReady();
+        if (!exerciseReady()) openSheet(); else closeSheet();
         el('bscr-scramble').textContent = 'Generuję…';
         el('bscr-pair').textContent = '';
         el('bscr-delta').textContent = '';
@@ -126,7 +123,7 @@ const BldScr = (() => {
         const want = currentWant();
         if (!want) {
             el('bscr-scramble').classList.add('scr-msg');
-            el('bscr-exercise-box').open = true;
+            openSheet();
             el('bscr-scramble').textContent = {
                 pair: 'Wybierz dwie litery z różnych elementów (panel Ćwiczenie).',
                 letter: 'Zaznacz literę w panelu Ćwiczenie.',
@@ -194,7 +191,10 @@ const BldScr = (() => {
         const mode = exerciseMode();
         document.querySelectorAll('#bscr-ex-mode [data-mode]').forEach(b => b.classList.toggle('active', b.dataset.mode === mode));
         document.querySelectorAll('#bld-scrambler-screen .scr-ex-panel').forEach(p => p.classList.toggle('hidden', p.dataset.panel !== mode));
-        el('bscr-ex-summary').textContent = exerciseLabel();
+        el('bscr-variant-note').textContent = variantKind() === 'only'
+            ? `Tylko ${type === 'corners' ? 'rogi (krawędzie ułożone)' : 'krawędzie (rogi ułożone)'}`
+            : 'Pełne scramble (rogi i krawędzie)';
+        el('bscr-pill-text').innerHTML = `<b>${type === 'corners' ? 'Rogi' : 'Krawędzie'}</b> · ${variantKind() === 'only' ? 'tylko' : 'pełne'} · ${escapeHtml(exerciseLabel())}`;
 
         const stickers = letterStickers();
         const opts = sel => '<option value="">—</option>' + stickers.map(s =>
@@ -467,10 +467,15 @@ const BldScr = (() => {
         rows.forEach(([name, n, trim]) => { series[name] = n === 1 ? times : rolling(times, n, trim); });
         el('bscr-aos').innerHTML = `ao5: ${fmtT(series.ao5[last])} &nbsp;·&nbsp; ao12: ${fmtT(series.ao12[last])}`;
         el('bscr-stats').innerHTML = `<thead><tr><th></th><th>obecny</th><th>najlepszy</th></tr></thead><tbody>` +
-            rows.map(([name]) => `<tr><th>${name}</th><td>${fmtT(series[name][last])}</td><td>${fmtT(bestOf(series[name]))}</td></tr>`).join('') +
+            rows.map(([name]) => {
+                const cur = series[name][last], pb = bestOf(series[name]);
+                const isPb = Number.isFinite(cur) && cur === pb && series[name].filter(Number.isFinite).length > 1;
+                return `<tr><th>${name}</th><td class="${isPb ? 'pb' : ''}">${fmtT(cur)}</td><td>${fmtT(pb)}</td></tr>`;
+            }).join('') +
             '</tbody>';
         const dnfs = times.filter(t => t === Infinity).length;
-        el('bscr-summary').innerHTML = `Ułożenia: <strong>${times.length}</strong> · śr. <strong>${fmtT(meanOk(times))}</strong>` +
+        const sess = await getScrSession(sessionId);
+        el('bscr-summary').innerHTML = `${sess ? `<span class="scr-sname">${escapeHtml(sess.name)}</span> · ` : ''}Ułożenia: <strong>${times.length}</strong> · śr. <strong>${fmtT(meanOk(times))}</strong>` +
             (dnfs ? ` · <span title="skuteczność">✓ ${successRate(times)}</span>` : '');
         const best = bestOf(times);
         el('bscr-times').innerHTML = solves.map((x, i) => ({ x, i })).reverse().map(({ x, i }) => `
@@ -520,6 +525,11 @@ const BldScr = (() => {
             resolveSession(sessionVariant()).then(renderStats);
         });
         el('btn-bscr-next').addEventListener('click', () => { if (!busy()) newScramble(); });
+        el('btn-bscr-pill').addEventListener('click', openSheet);
+        el('btn-bscr-settings').addEventListener('click', openSheet);
+        el('bscr-sheet').addEventListener('click', e => {
+            if (e.target.id === 'bscr-sheet' || e.target.closest('[data-close]')) closeSheet();
+        });
         el('btn-bscr-prev').addEventListener('click', () => { if (!busy()) prevScramble(); });
         el('bscr-type').addEventListener('click', async e => {
             const b = e.target.closest('[data-type]');
@@ -540,7 +550,6 @@ const BldScr = (() => {
         const onPairChange = e => {
             savePairSetting({ t1: el('bscr-pair-1').value, t2: el('bscr-pair-2').value, both: el('bscr-pair-both').checked });
             restartScrambles();
-            if (e.target.id !== 'bscr-pair-both' && current) collapseExercise();
         };
         ['bscr-pair-1', 'bscr-pair-2', 'bscr-pair-both'].forEach(id => el(id).addEventListener('change', onPairChange));
         el('bscr-ex-pos').addEventListener('click', e => {
@@ -591,6 +600,7 @@ const BldScr = (() => {
         }, { passive: true });
         el('bscr-session').addEventListener('change', async e => {
             if (busy()) return;
+            el('bscr-session-menu').classList.add('hidden');
             await setSession(Number(e.target.value));
             el('bscr-delta').textContent = '';
             renderStats();

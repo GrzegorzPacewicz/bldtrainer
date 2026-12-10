@@ -347,6 +347,9 @@ GitHub Pages + Cloudflare subdomain
 
 ## Changelog
 
+### v2.22 (2026-12-10)
+- Scrambler: prostszy ekran jak w CFOP Driller — ustawienia w panelu od dołu (pasek u góry / ⚙), strzałki ‹ › przy scramblu, statystyki jak w csTimerze (sesja w menu ⋯, rekord na zielono), bez linii ao5/ao12 pod timerem
+
 ### v2.21 (2026-12-08)
 - Scrambler: usunięta inspekcja (w BLD niepotrzebna)
 
